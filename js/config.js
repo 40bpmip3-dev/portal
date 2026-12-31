@@ -5,7 +5,7 @@
  * abre em MODO DEMONSTRAÇÃO (dados fictícios, nada é salvo de verdade).
  */
 window.APP_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbyob1nzhurILQKSB97Yi6B6wMsjaA8N10o9glpTQxYGTBVFWSc0JO-hoCZBsrhW1LE/exec'
+  API_URL: 'https://script.google.com/macros/s/AKfycbyob1nzhurILQKSB97Yi6B6wMsjaA8N10o9glpTQxYGTBVFWSc0JO-hoCZBsrhW1LE/exec',
   GOOGLE_CLIENT_ID: '82646811145-id04io0v7t9k58ehbmimbou3pjmj43ev.apps.googleusercontent.com'
 };
 
