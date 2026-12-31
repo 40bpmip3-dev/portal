@@ -41,7 +41,7 @@
     if (sub === 'atalhos') {
       var ctxAtalhos = Object.assign({}, ctx, { me: Object.assign({}, ctx.me, {
         abas: [{ id: 'controles', titulo: 'Atalhos e aplicativos', tipo: 'LISTA', restrito: true }] }) });
-      raiz.appendChild(window.Itens.tela(ctxAtalhos, 'controles'));
+      raiz.appendChild(window.Itens.tela(ctxAtalhos, 'controles', location.hash.split('/')[3] || '', '#/controles/atalhos'));
     }
     if (sub === 'drive') raiz.appendChild(window.Avisos.painelDrive(ctx));
     if (sub === 'feriados') raiz.appendChild(window.Prazos.painelFeriados(ctx));

@@ -60,7 +60,8 @@
    * Tela (lista ou detalhe)
    * --------------------------------------------------------------- */
 
-  function tela(ctx, secao, idAberto) {
+  function tela(ctx, secao, idAberto, base) {
+    base = base || ('#/' + secao);
     var aba = (ctx.me.abas || []).filter(function (a) { return a.id === secao; })[0];
     if (!aba) return el('div', { class: 'ficha ficha--realce' }, el('h3', null, 'Aba não encontrada'),
       el('p', { class: 'nota' }, 'Esta aba não existe mais ou não está liberada para você.'));
@@ -115,7 +116,7 @@
     function cartao(i) {
       var s = situacao(i, estado.hoje);
       return el('div', { class: 'cartao' + (i.estado !== 'ATIVO' ? ' cartao--inativo' : '') },
-        el('a', { class: 'cartao__link', href: '#/' + secao + '/' + i.id },
+        el('a', { class: 'cartao__link', href: base + '/' + i.id },
           el('span', { class: 'cartao__titulo' }, i.titulo),
           el('span', { class: 'cartao__periodo' }, periodo(i)),
           s ? el('span', { class: 'etiqueta etiqueta--' + s.nivel }, s.texto) : null),
@@ -127,7 +128,7 @@
     /* ---- detalhe ---- */
     function naoEncontrado() {
       return el('div', null,
-        el('a', { class: 'voltar', href: '#/' + secao }, 'Voltar para ' + cfg.titulo),
+        el('a', { class: 'voltar', href: base }, 'Voltar para ' + cfg.titulo),
         el('div', { class: 'ficha ficha--realce' }, el('h3', null, 'Este item não está mais disponível'),
           el('p', { class: 'nota' }, 'O período terminou ou ele foi removido.')));
     }
@@ -141,7 +142,7 @@
         g.links.push(l);
       });
       return el('div', null,
-        el('a', { class: 'voltar', href: '#/' + secao }, 'Voltar para ' + cfg.titulo),
+        el('a', { class: 'voltar', href: base }, 'Voltar para ' + cfg.titulo),
         el('div', { class: 'topo-pagina' },
           el('div', null,
             el('h2', { class: 'titulo-pagina' }, i.titulo),
@@ -274,7 +275,7 @@
           if (!r.ok) { if (ctx.falhou(r, true)) return; ctx.aviso(r.message, 'erro'); return; }
           limpar(); fechar();
           ctx.aviso('Item removido.');
-          if (idAberto) location.hash = '#/' + secao; else carregar(true);
+          if (idAberto) location.hash = base; else carregar(true);
         } }, 'Remover ' + cfg.nome));
 
       janela = el('dialog', { class: 'janela janela--larga', 'aria-labelledby': id + '-t' }, form, extra);
