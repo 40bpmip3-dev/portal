@@ -20,6 +20,15 @@
     { valor: 'UNICA', texto: 'Data única' }
   ];
 
+  var TIPOS_LINK = [
+    { valor: 'PLANILHA', texto: 'Planilha', botao: 'Abrir planilha', vazio: 'Sem planilha cadastrada' },
+    { valor: 'PASTA', texto: 'Pasta do Drive', botao: 'Abrir pasta', vazio: 'Sem pasta cadastrada' },
+    { valor: 'FORMULARIO', texto: 'Formulário', botao: 'Abrir formulário', vazio: 'Sem formulário cadastrado' },
+    { valor: 'DOCUMENTO', texto: 'Documento', botao: 'Abrir documento', vazio: 'Sem documento cadastrado' },
+    { valor: 'SITE', texto: 'Outro link', botao: 'Abrir link', vazio: 'Sem link cadastrado' }
+  ];
+  function tipoLink(v) { return TIPOS_LINK.filter(function (t) { return t.valor === v; })[0] || TIPOS_LINK[0]; }
+
   function limpar() { cache = null; }
 
   async function carregar(forcar) {
@@ -102,8 +111,8 @@
           p.complemento ? el('p', { class: 'nota' }, p.complemento) : null),
         el('div', { class: 'prazo__lado' },
           p.planilha_url
-            ? el('a', { class: 'btn btn--primario btn--pequeno', href: p.planilha_url, target: '_blank', rel: 'noopener noreferrer' }, 'Abrir planilha')
-            : (admin ? el('span', { class: 'nota' }, 'Sem planilha cadastrada') : null),
+            ? el('a', { class: 'btn btn--primario btn--pequeno', href: p.planilha_url, target: '_blank', rel: 'noopener noreferrer' }, tipoLink(p.link_tipo).botao)
+            : (admin ? el('span', { class: 'nota' }, tipoLink(p.link_tipo).vazio) : null),
           admin ? el('button', { type: 'button', class: 'btn btn--pequeno', 'aria-label': 'Editar ' + p.titulo, onclick: function () { janelaPrazo(p); } }, 'Editar') : null));
     }
 
@@ -118,7 +127,8 @@
         tipo: T.campoSelecao(id + '-tipo', 'Como se repete', TIPOS, regra.tipo),
         hora: el('input', { class: 'controle', id: id + '-hora', type: 'time', value: novo ? '' : prazo.hora }),
         compl: T.campoTexto(id + '-compl', 'Observação (opcional)', { valor: novo ? '' : prazo.complemento, max: 200, ajuda: 'Aparece no cartão. Ex.: "Div Op consolida até o dia 5".' }),
-        url: T.campoTexto(id + '-url', 'Link da planilha (opcional)', { valor: novo ? '' : prazo.planilha_url, max: 1500, inputmode: 'url', ajuda: 'Endereço https:// da planilha. Fica sempre o mesmo; só o prazo muda de mês para mês.' })
+        linkTipo: T.campoSelecao(id + '-ltipo', 'O link abre', TIPOS_LINK, novo ? 'PLANILHA' : (prazo.link_tipo || 'PLANILHA')),
+        url: T.campoTexto(id + '-url', 'Link (opcional)', { valor: novo ? '' : prazo.planilha_url, max: 1500, inputmode: 'url', ajuda: 'Endereço https:// da planilha, pasta, formulário ou documento. Fica sempre o mesmo; só o prazo muda de mês para mês.' })
       };
 
       var dia = el('input', { class: 'controle', id: id + '-dia', type: 'number', min: 1, max: 31, value: regra.dia || 15 });
@@ -181,7 +191,7 @@
         salvar.disabled = true; salvar.textContent = 'Salvando...';
         var r = await window.Api.chamar('admin.savePrazo', {
           id: novo ? undefined : prazo.id, titulo: titulo, regra: v.regra, hora: f.hora.value,
-          complemento: f.compl.valor(), planilha_url: f.url.valor(), ativo: !oculto.checked
+          complemento: f.compl.valor(), planilha_url: f.url.valor(), link_tipo: f.linkTipo.valor(), ativo: !oculto.checked
         });
         salvar.disabled = false; salvar.textContent = novo ? 'Cadastrar prazo' : 'Salvar alterações';
         if (!r.ok) {
@@ -197,7 +207,7 @@
           alerta, f.titulo.wrap, f.tipo.wrap,
           el('div', { class: 'conjunto' }, blocos.DIA_FIXO, blocos.DIA_UTIL, blocos.DIA_UTIL_FIM, blocos.SEMANAL, blocos.UNICA),
           bloco(id + '-hora', 'Hora limite (opcional)', f.hora),
-          previa, f.compl.wrap, f.url.wrap,
+          previa, f.compl.wrap, f.linkTipo.wrap, f.url.wrap,
           el('div', { class: 'campo' },
             el('label', { class: 'opcao opcao--linha', for: id + '-oculto' }, oculto, 'Só a Div Op vê (rascunho)'),
             el('span', { class: 'campo__ajuda' }, 'Marcado, o prazo não aparece para os usuários.'))),
@@ -284,5 +294,5 @@
     return raiz;
   }
 
-  window.Prazos = { tela: tela, limpar: limpar, painelFeriados: painelFeriados, carregar: carregar, calcular: calcular };
+  window.Prazos = { tela: tela, limpar: limpar, painelFeriados: painelFeriados, carregar: carregar, calcular: calcular, tipoLink: tipoLink };
 })();

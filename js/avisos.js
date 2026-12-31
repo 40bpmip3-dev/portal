@@ -74,7 +74,7 @@
       : 'vence em ' + x.dias + ' dias (' + data + hora + ')';
     var linhas = ['Prezados,', '', 'o prazo de "' + p.titulo + '" ' + quando + '.'];
     if (p.complemento) linhas.push(p.complemento);
-    if (p.planilha_url) linhas.push('', 'Planilha para preenchimento: ' + p.planilha_url);
+    if (p.planilha_url) linhas.push('', ({ PLANILHA: 'Planilha para preenchimento', PASTA: 'Pasta para envio dos arquivos', FORMULARIO: 'Formulário para preenchimento', DOCUMENTO: 'Documento', SITE: 'Link' }[p.link_tipo || 'PLANILHA']) + ': ' + p.planilha_url);
     linhas.push('', 'Em caso de dúvida, procurem a Divisão Operacional.', '', 'Atenciosamente,', 'Divisão Operacional - 40º BPM/I');
     return { assunto: 'Aviso de prazo: ' + p.titulo + (x.dias === 0 && !x.encerrado ? ' (vence hoje)' : ''), mensagem: linhas.join('\n') };
   }
@@ -206,7 +206,7 @@
     function montar(pessoas, comPlanilha) {
       var selArq = el('select', { class: 'controle', id: id + '-arq' },
         el('option', { value: '' }, 'Outro link do Drive'),
-        comPlanilha.map(function (p) { return el('option', { value: p.planilha_url }, 'Planilha: ' + p.titulo); }));
+        comPlanilha.map(function (p) { return el('option', { value: p.planilha_url }, window.Prazos.tipoLink(p.link_tipo).texto + ': ' + p.titulo); }));
       var url = el('input', { class: 'controle', id: id + '-url', type: 'text', inputmode: 'url', placeholder: 'https://docs.google.com/spreadsheets/d/...', autocomplete: 'off' });
       selArq.addEventListener('change', function () { url.value = selArq.value; });
       var erro = el('p', { class: 'alerta alerta--erro', role: 'alert', hidden: true });

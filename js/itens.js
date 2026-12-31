@@ -60,7 +60,7 @@
    * Tela (lista ou detalhe)
    * --------------------------------------------------------------- */
 
-  function tela(ctx, secao, idAberto, base) {
+  function tela(ctx, secao, idAberto, base, abrirDireto) {
     base = base || ('#/' + secao);
     var aba = (ctx.me.abas || []).filter(function (a) { return a.id === secao; })[0];
     if (!aba) return el('div', { class: 'ficha ficha--realce' }, el('h3', null, 'Aba não encontrada'),
@@ -113,12 +113,20 @@
         el('div', { class: 'cartoes' }, estado.itens.map(cartao)));
     }
 
+    /* Em abas de atalhos, item com um único link abre direto, sem página intermediária. */
+    function destino(i) {
+      var ls = (i.links || []).filter(function (l) { return linkSeguro(l.url); });
+      if (abrirDireto && ls.length === 1) return { href: ls[0].url, target: '_blank', rel: 'noopener noreferrer' };
+      return { href: base + '/' + i.id };
+    }
+
     function cartao(i) {
       var s = situacao(i, estado.hoje);
       return el('div', { class: 'cartao' + (i.estado !== 'ATIVO' ? ' cartao--inativo' : '') },
-        el('a', { class: 'cartao__link', href: base + '/' + i.id },
+        el('a', Object.assign({ class: 'cartao__link' }, destino(i)),
           el('span', { class: 'cartao__titulo' }, i.titulo),
           el('span', { class: 'cartao__periodo' }, periodo(i)),
+          i.observacao ? el('span', { class: 'cartao__obs' }, i.observacao) : null,
           s ? el('span', { class: 'etiqueta etiqueta--' + s.nivel }, s.texto) : null),
         ehAdmin ? el('div', { class: 'cartao__admin' },
           el('span', { class: 'nota' }, i.restrito ? 'Só a Div Op vê' : 'Todos veem'),
@@ -149,6 +157,7 @@
             el('p', { class: 'subtitulo' }, 'Período: ' + periodo(i)),
             s ? el('span', { class: 'etiqueta etiqueta--' + s.nivel }, s.texto) : null),
           ehAdmin ? el('button', { type: 'button', class: 'btn', onclick: function () { janelaItem(i); } }, 'Editar') : null),
+        i.observacao ? el('div', { class: 'ficha ficha--realce observacao' }, el('h3', null, 'Observações'), el('p', { class: 'observacao__texto' }, i.observacao)) : null,
         ehAdmin ? el('p', { class: 'nota nota--exemplo' }, i.restrito ? 'Só a Div Op vê este item.' : 'Todos os usuários aprovados veem este item.') : null,
         grupos.length ? grupos.map(function (g) {
           return el('div', { class: 'grupo' },
@@ -176,6 +185,8 @@
         fim: campoData(id + '-fim', cfg.fimObrigatorio ? 'Último dia' : 'Último dia (opcional)', novo ? '' : item.fim,
           cfg.fimObrigatorio ? 'No dia seguinte, o item some sozinho.' : 'Em branco: fica publicado até você remover.')
       };
+      f.obs = el('textarea', { class: 'controle controle--area', id: id + '-obs', rows: 4, maxlength: 1000 });
+      f.obs.value = novo ? '' : (item.observacao || '');
       var restrito = el('input', { type: 'checkbox', id: id + '-restrito', checked: !novo && item.restrito });
       var dicas = el('datalist', { id: id + '-grupos' }, cfg.dicaGrupos.map(function (g) { return el('option', { value: g }); }));
       var linhasEl = el('div', { class: 'linkbloco-lista' });
@@ -231,7 +242,7 @@
           if (!/^https:\/\/[^\s<>"']+$/i.test(u)) { mostrarErro(rot + 'o endereço precisa começar com https:// e não pode ter espaços.', c.url); return null; }
           links.push({ grupo: c.grupo.value.trim(), titulo: t, url: u, tipo: c.tipo.value });
         }
-        return { id: novo ? undefined : item.id, secao: secao, titulo: titulo, inicio: inicio, fim: fim, restrito: restrito.checked, links: links };
+        return { id: novo ? undefined : item.id, secao: secao, titulo: titulo, inicio: inicio, fim: fim, restrito: restrito.checked, observacao: f.obs.value.trim(), links: links };
       }
 
       var form = el('form', { novalidate: true, onsubmit: async function (e) {
@@ -255,6 +266,10 @@
           alerta,
           f.titulo.wrap,
           el('div', { class: 'grade-2' }, f.inicio.wrap, f.fim.wrap),
+          el('div', { class: 'campo' },
+            el('label', { class: 'campo__rotulo', for: id + '-obs' }, 'Observações (opcional)'),
+            f.obs,
+            el('span', { class: 'campo__ajuda' }, 'Aparece no cartão e na página do item. Ex.: horário, local, quem preenche.')),
           el('div', { class: 'campo' },
             el('label', { class: 'opcao opcao--linha', for: id + '-restrito' }, restrito, 'Só a Div Op vê (rascunho)'),
             el('span', { class: 'campo__ajuda' }, 'Marcado, o item fica escondido dos usuários até você desmarcar.')),
