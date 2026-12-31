@@ -186,3 +186,7 @@ main { animation: entra .35s var(--curva); }
 .cartao__obs { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; font-size: .95rem; color: var(--tinta-suave); white-space: pre-line; }
 .observacao h3 { margin: 0 0 .35rem; }
 .observacao__texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.cartao__acoes { display: inline-flex; gap: .35rem; align-items: center; }
+.btn--seta { min-width: 2rem; padding-left: .45rem; padding-right: .45rem; }
+.btn--seta:disabled { opacity: .35; cursor: default; }
