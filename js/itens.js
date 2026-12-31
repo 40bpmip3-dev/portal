@@ -110,7 +110,7 @@
             el('p', { class: 'nota' }, ehAdmin ? 'Use o botão "' + cfg.botaoNovo + '" para publicar o primeiro.' : cfg.vazio[1])));
       }
       return el('div', null, topo,
-        el('div', { class: 'cartoes' }, estado.itens.map(cartao)));
+        el('div', { class: 'cartoes' }, estado.itens.map(function (i, n, todos) { return cartao(i, n, todos); })));
     }
 
     /* Em abas de atalhos, item com um único link abre direto, sem página intermediária. */
@@ -120,7 +120,14 @@
       return { href: base + '/' + i.id };
     }
 
-    function cartao(i) {
+    async function mover(i, direcao) {
+      try {
+        await window.Api.chamar('admin.moveItem', { id: i.id, direcao: direcao });
+        carregar(true);
+      } catch (e) { window.alert(e.message || 'Não foi possível mover. Tente de novo.'); }
+    }
+
+    function cartao(i, n, todos) {
       var s = situacao(i, estado.hoje);
       return el('div', { class: 'cartao' + (i.estado !== 'ATIVO' ? ' cartao--inativo' : '') },
         el('a', Object.assign({ class: 'cartao__link' }, destino(i)),
@@ -130,7 +137,10 @@
           s ? el('span', { class: 'etiqueta etiqueta--' + s.nivel }, s.texto) : null),
         ehAdmin ? el('div', { class: 'cartao__admin' },
           el('span', { class: 'nota' }, i.restrito ? 'Só a Div Op vê' : 'Todos veem'),
-          el('button', { type: 'button', class: 'btn btn--pequeno', onclick: function () { janelaItem(i); } }, 'Editar')) : null);
+          el('span', { class: 'cartao__acoes' },
+            el('button', { type: 'button', class: 'btn btn--pequeno btn--seta', title: 'Mover para antes', 'aria-label': 'Mover ' + i.titulo + ' para antes', disabled: n === 0, onclick: function () { mover(i, 'ANTES'); } }, '◀'),
+            el('button', { type: 'button', class: 'btn btn--pequeno btn--seta', title: 'Mover para depois', 'aria-label': 'Mover ' + i.titulo + ' para depois', disabled: n === todos.length - 1, onclick: function () { mover(i, 'DEPOIS'); } }, '▶'),
+            el('button', { type: 'button', class: 'btn btn--pequeno', onclick: function () { janelaItem(i); } }, 'Editar'))) : null);
     }
 
     /* ---- detalhe ---- */

@@ -185,6 +185,14 @@
     if (i.fim && i.fim < hoje) return 'ENCERRADO';
     return 'ATIVO';
   }
+  function ordenarItens(l) {
+    return l.sort(function (a, b) {
+      var oa = a.ordem ? Number(a.ordem) : Infinity, ob = b.ordem ? Number(b.ordem) : Infinity;
+      if (oa !== ob) return oa < ob ? -1 : 1;
+      var fa = a.fim || '9999', fb = b.fim || '9999';
+      return fa < fb ? -1 : fa > fb ? 1 : 0;
+    });
+  }
   function copiaItem(i, hoje) { var c = JSON.parse(JSON.stringify(i)); c.estado = estadoItem(i, hoje); return c; }
 
 
@@ -237,7 +245,7 @@
       var itens = lerItens().filter(function (i) { return i.secao === abaL.id; })
         .filter(function (i) { return admin || (estadoItem(i, hoje) === 'ATIVO' && !i.restrito); })
         .map(function (i) { return copiaItem(i, hoje); });
-      itens.sort(function (a, b) { var fa = a.fim || '9999', fb = b.fim || '9999'; return fa < fb ? -1 : fa > fb ? 1 : 0; });
+      ordenarItens(itens);
       return ok({ itens: itens, hoje: hoje });
     }
 
@@ -266,9 +274,23 @@
       }
       alvoItem.secao = p.secao; alvoItem.titulo = titulo; alvoItem.inicio = p.inicio; alvoItem.fim = p.fim || '';
       alvoItem.restrito = p.restrito === true;
+      alvoItem.observacao = String(p.observacao || '').trim().slice(0, 1000);
       alvoItem.links = links.map(function (l) { return { grupo: String(l.grupo || '').trim() || 'Links', titulo: l.titulo, url: l.url, tipo: l.tipo }; });
       gravarItens(todos);
       return ok({ item: copiaItem(alvoItem, diaIso(0)) });
+    }
+
+    if (action === 'admin.moveItem') {
+      var todosM = lerItens();
+      var alvoM = todosM.filter(function (i) { return i.id === p.id; })[0];
+      if (!alvoM) return erro('NAO_ENCONTRADO', 'Este item não existe mais. Recarregue a página.');
+      if (p.direcao !== 'ANTES' && p.direcao !== 'DEPOIS') return erro('VALIDACAO', 'Direção inválida.');
+      var grupoM = ordenarItens(todosM.filter(function (i) { return i.secao === alvoM.secao; }));
+      var posM = grupoM.indexOf(alvoM), vizM = posM + (p.direcao === 'ANTES' ? -1 : 1);
+      if (vizM >= 0 && vizM < grupoM.length) { grupoM.splice(posM, 1); grupoM.splice(vizM, 0, alvoM); }
+      grupoM.forEach(function (i, n) { i.ordem = String(n + 1); });
+      gravarItens(todosM);
+      return ok({ movido: true });
     }
 
     if (action === 'admin.deleteItem') {
@@ -362,6 +384,7 @@
       }
       alvoP.titulo = tituloP; alvoP.regra = vr.regra; alvoP.hora = horaP; alvoP.complemento = String(p.complemento || '').replace(/\s+/g, ' ').trim().slice(0, 200);
       alvoP.planilha_url = urlP; alvoP.ativo = p.ativo !== false;
+      alvoP.link_tipo = ['PLANILHA', 'PASTA', 'FORMULARIO', 'DOCUMENTO', 'SITE'].indexOf(p.link_tipo) >= 0 ? p.link_tipo : 'PLANILHA';
       gravarPrazos(dbZ);
       return ok({ prazo: alvoP });
     }
